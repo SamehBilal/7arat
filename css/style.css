@@ -116,12 +116,26 @@ body.typed .ar-title { opacity: 1; transform: none; }
 .m-plat span { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); font: 500 12px/1 var(--body); color: var(--ink); }
 
 @media (max-width: 760px) {
-  #streets { display: none; }
-  #hero { top: 90px; }
-  .lede { font-size: 15px; }
-  #hand { right: -12vw; bottom: 17vh; width: 56vw; }
-  #panel { padding: 18px 16px 14px; }
-  .apps button { padding: 9px 10px; }
+  .top { padding: 12px 12px 0; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .logo img, .logo svg { height: 40px; }
+  /* streets as a swipeable strip under the logo */
+  #streets { display: flex; max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 4px; }
+  #streets::-webkit-scrollbar { display: none; }
+  #streets button { flex: none; padding: 7px 11px; font-size: 13px; }
+  #hero { top: 118px; left: 18px; right: 18px; }
+  #hero h1 { font-size: clamp(64px, 21vw, 100px); }
+  .ar-title { font-size: 44px; }
+  .lede { font-size: 14px; margin-top: 12px; }
+  .keytip { font-size: 13px; margin-top: 10px; }
+  #hand { right: -10vw; bottom: -9vh; width: 42vw; }
+  #panel { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 14px 14px 10px; border-radius: 16px; max-height: 44vh; overflow-y: auto; }
+  .apps button { padding: 8px 10px; }
+  #opening { bottom: 96px; left: 16px; right: 16px; }
+  #opening .o-logo, #opening svg { width: 92vw; }
+  #hint { bottom: 14px; font-size: 11px; }
+  #hint i { height: 22px; }
+  #outro h2 { font-size: clamp(44px, 14vw, 64px); }
+  .sheet { padding: 24px 20px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #hand svg, #hand .f, #hint i, .caret { animation: none !important; }
@@ -145,8 +159,6 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-event
 #hand { opacity: 0; visibility: hidden; }
 
 /* the logo */
-.logo img { height: 46px; width: auto; display: block; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
-#opening .o-logo { display: block; width: min(560px, 86vw); height: auto; margin: 6px 0 4px -8px; border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .55), 0 0 0 3px rgba(242, 178, 51, .35); transform: rotate(-1.2deg); }
 
 /* the ending sits on the sunlit, painted city: navy ink on a cream wash */
 #outro::before { background: radial-gradient(closest-side, rgba(248, 238, 214, .9), rgba(248, 238, 214, 0)); }
@@ -154,25 +166,48 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-event
 #outro .lede, #outro .eyebrow { color: #5a4634; }
 
 /* loader: a brush sketch of a lamp and rooftops draws itself, the lamp lights up, the logo pops in */
-#loader .stage { position: relative; width: min(780px, 92vw); aspect-ratio: 560 / 320; }
-#loader .brush { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: transform 1s cubic-bezier(.6, 0, .2, 1), opacity .8s ease; }
-#loader .brush path { stroke-width: calc(var(--w) * 1.35); stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .55s cubic-bezier(.5, 0, .3, 1) var(--d) forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-#loader .lampglow { opacity: 0; transform-origin: 150px 138px; animation: lampon .9s ease 1.7s forwards, flicker 2.4s ease-in-out 2.6s infinite; }
-@keyframes lampon { 0% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; } 55% { opacity: .5; } 100% { opacity: 1; transform: scale(1); } }
-@keyframes flicker { 50% { opacity: .82; transform: scale(.96); } }
-#loader .lg { position: absolute; left: 50%; top: 50%; width: 112%; height: auto; opacity: 0; transform: translate(-50%, -46%) scale(.55) rotate(-4deg); filter: drop-shadow(0 14px 24px rgba(27, 42, 65, .25)); animation: logoin .9s cubic-bezier(.2, 1.4, .4, 1) 2.35s forwards, bob 3s ease-in-out 3.3s infinite; }
-@keyframes logoin { to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); } }
-@keyframes bob { 50% { transform: translate(-50%, -51.5%) scale(1.015) rotate(-.4deg); } }
-#loader .brush { animation: sketchaway .8s ease 2.25s forwards; }
-@keyframes sketchaway { to { opacity: .12; transform: scale(.92) translateY(-4%); } }
+#loader .stage { position: relative; }
 #loader .ltext { margin: 8px 0 0; text-align: center; font: 600 13px/1.4 var(--body); letter-spacing: .2em; text-transform: uppercase; color: #6b5843; opacity: 0; animation: fadein .6s ease .4s forwards; }
 @keyframes fadein { to { opacity: 1; } }
 #loader { transition: opacity .9s ease, visibility .9s, transform .9s ease; }
 body.ready #loader { transform: scale(1.04); }
-@media (prefers-reduced-motion: reduce) { #loader .brush path { animation-duration: .01s; animation-delay: 0s; } #loader .lg { animation: logoin .01s forwards; } }
-/* the transparent logo floats on the scene */
-.logo img { height: 48px; border-radius: 0; box-shadow: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45)); }
-#opening .o-logo { border-radius: 0; box-shadow: none; transform: rotate(-1.2deg); filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .6)); width: min(600px, 90vw); }
+/* the logo floats on the scene */
 #loader { justify-items: center; }
 #loader .ltext span { font: inherit; letter-spacing: 0; }
+
+/* ── logo: the 7 is a street lamp; a sketched skyline sits on the word ── */
+.logo7 { --li: #1b2a41; color: var(--li); display: block; width: 100%; height: auto; overflow: visible; }
+.logo7 .wash, .logo7 .rays { opacity: 1; }
+.logo { display: block; }
+.logo .logo7 { height: 54px; width: auto; color: var(--li); --li: #fbf0dc; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); transition: filter .4s; }
+body.day .logo .logo7 { --li: #1b2a41; color: var(--li); filter: drop-shadow(0 1px 4px rgba(255, 245, 225, .8)); }
+#opening .o-logo { width: min(560px, 90vw); margin: 4px 0 8px -6px; transform: rotate(-1.5deg); }
+#opening .o-logo .logo7 { --li: #fbf0dc; color: var(--li); filter: drop-shadow(0 14px 34px rgba(0, 0, 0, .6)); }
+#loader .stage { width: min(640px, 88vw); aspect-ratio: auto; }
+/* loader: sketch the skyline, draw the 7, light the lamp, wipe in the word, underline, Arabic */
+#loader .logo7 .sky path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lgdraw .6s cubic-bezier(.5, 0, .3, 1) var(--d) forwards; }
+#loader .logo7 .arm, #loader .logo7 .arm2 { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lgdraw .7s ease .9s forwards; }
+#loader .logo7 .lcap, #loader .logo7 .lbody { opacity: 0; animation: lgfade .4s ease 1.4s forwards; }
+#loader .logo7 .seven { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; animation: lgdraw .9s cubic-bezier(.6, 0, .3, 1) .15s forwards, lgfill .5s ease 1s forwards; }
+#loader .logo7 .shine { opacity: 0; animation: lgfade .4s ease 1.4s forwards; }
+#loader .logo7 .wipe { width: 0; animation: lgwipe .9s cubic-bezier(.6, 0, .2, 1) 1.15s forwards; }
+#loader .logo7 .under { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lgdraw .6s ease 1.9s forwards; }
+#loader .logo7 .ar { opacity: 0; transform: translateY(14px); animation: lgrise .6s cubic-bezier(.2, 1.3, .4, 1) 2.2s forwards; }
+#loader .logo7 .wash { opacity: 0; animation: lgfade .4s ease 1.6s forwards; }
+#loader .logo7 .lglow { opacity: 0; transform-box: fill-box; transform-origin: center; animation: lglight 1s ease 1.75s forwards, lgflick 2.6s ease-in-out 2.8s infinite; }
+#loader .logo7 .rays { opacity: 0; animation: lgfade .3s ease 2s forwards; }
+#loader .logo7 { animation: lgbob 3.2s ease-in-out 2.9s infinite; }
+@keyframes lgdraw { to { stroke-dashoffset: 0; } }
+@keyframes lgfill { to { fill-opacity: 1; } }
+@keyframes lgfade { to { opacity: 1; } }
+@keyframes lgwipe { to { width: 400px; } }
+@keyframes lgrise { to { opacity: 1; transform: none; } }
+@keyframes lglight { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; } 50% { opacity: .45; } 100% { opacity: 1; transform: scale(1); } }
+@keyframes lgflick { 50% { opacity: .78; transform: scale(.95); } }
+@keyframes lgbob { 50% { transform: translateY(-5px) rotate(-.5deg); } }
+@media (prefers-reduced-motion: reduce) { #loader .logo7 *, #loader .logo7 { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+@media (max-width: 760px) {
+  .logo .logo7 { height: 46px; }
+  #hero::before { content: ''; position: absolute; inset: -26px -18px -22px; z-index: -1; border-radius: 0 0 22px 22px; background: linear-gradient(rgba(20, 32, 58, .86), rgba(20, 32, 58, .74) 75%, rgba(20, 32, 58, 0)); }
+}
+.logo7, .logo7 text { text-transform: none; letter-spacing: normal; }

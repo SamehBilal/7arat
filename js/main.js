@@ -17,6 +17,15 @@ const rng = ((seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul
 const pick = (a) => a[Math.floor(rng() * a.length)];
 const col = (h) => new THREE.Color(h);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// one logo drawing: the loader's animated SVG, copied (fully drawn) into the header and the opening
+{
+  const src = document.querySelector('#loader .logo7');
+  document.querySelectorAll('[data-logo]').forEach((el, i) => {
+    const c = src.cloneNode(true);
+    c.innerHTML = c.innerHTML.replaceAll('lgGlow', 'lgGlow' + i).replaceAll('lgClip', 'lgClip' + i).replaceAll('lgRough', 'lgRough' + i);
+    c.setAttribute('aria-hidden', 'true'); el.append(c);
+  });
+}
 const bounceOut = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
 const backOut = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 
@@ -63,7 +72,8 @@ const ACCENTS = {
 // ───────────────────────── renderer / scene
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2));   // phones: fewer pixels, steadier frames
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -171,14 +181,14 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1dc, 1.6); // the desk light: flat, long illustrated shadows
 sun.position.set(-7, 11, 8);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 10, bottom: -10, near: 1, far: 40 });
 sun.shadow.bias = -0.0006;
 scene.add(sun);
 const moonLight = new THREE.DirectionalLight(0xfff0d6, 0); // the city's afternoon sun: low, warm, long shadows across the lanes
 moonLight.position.set(-14, 14, 9);
 moonLight.castShadow = true;
-moonLight.shadow.mapSize.set(2048, 2048);
+moonLight.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
 Object.assign(moonLight.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 90 });
 moonLight.shadow.bias = -0.0006;
 scene.add(moonLight);
@@ -1395,8 +1405,9 @@ function buildPath() {
   const m = aspect() < 0.8 ? 1.75 : aspect() < 1.2 ? 1.3 : 1.12;
   const ox = aspect() > 1.2 ? -4.4 : 0;      // wide screens: keyboard sits right of the title
   const I = INTRO;
-  kf(I, [ox * 0.6, 10.5 * m, 12.8 * m], [ox, -0.6, -1.4]);
-  kf(I + 1, [ox * 0.5, 9.0 * m, 11 * m], [ox * 0.8, -0.6, -1.0]);
+  const tall = aspect() < 0.8;                 // phones: push the keyboard below the title
+  kf(I, [ox * 0.6, 10.5 * m, 12.8 * m], [ox, -0.6, tall ? -6.5 : -1.4]);
+  kf(I + 1, [ox * 0.5, 9.0 * m, 11 * m], [ox * 0.8, -0.6, tall ? -5.5 : -1.0]);
   kf(I + 2.0, [-1.5, 4.8, 10.6], [-3, 0.8, 4.8]);
   kf(I + 2.7, [-8.8, 3.0, 9.6], [-7, 1.2, 5.6]);
   const S0 = I + 3.2;
@@ -1540,6 +1551,7 @@ function frame() {
   const night = smooth(1.0, 2.4, uk);
   const tp = smooth(0, 0.7, T);
   Tnow = T;
+  if ((T > 0.6) !== document.body.classList.contains('day')) document.body.classList.toggle('day', T > 0.6);
   uCity.value = smooth(0.3, 0.75, T);
 
   // camera

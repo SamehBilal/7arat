@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>7arat · حارات</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta name="description" content="A city of apps. The keyboard becomes streets, and every street is a category." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,44 +22,56 @@
 
   <div id="loader">
     <div class="stage">
-      <svg class="brush" viewBox="0 0 560 320" aria-hidden="true">
+      <svg class="logo7" viewBox="0 0 660 390" role="img" aria-label="7arat · حارات">
         <defs>
-          <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
-          <radialGradient id="glow"><stop offset="0" stop-color="#ffd98a"/><stop offset=".45" stop-color="#f2b233" stop-opacity=".55"/><stop offset="1" stop-color="#f2b233" stop-opacity="0"/></radialGradient>
+          <radialGradient id="lgGlow"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".45" stop-color="#f2b233" stop-opacity=".55"/><stop offset="1" stop-color="#f2b233" stop-opacity="0"/></radialGradient>
+          <clipPath id="lgClip"><rect class="wipe" x="262" y="90" width="400" height="200"/></clipPath>
+          <filter id="lgRough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
         </defs>
-        <circle class="lampglow" cx="150" cy="138" r="62" fill="url(#glow)"/>
-        <g filter="url(#rough)" fill="none" stroke="#1b2a41" stroke-linecap="round" stroke-linejoin="round">
-          <path pathLength="1" style="--d:0s;--w:7" d="M70 250 C170 243 330 247 480 240"/>
-          <path pathLength="1" style="--d:.15s;--w:5" d="M140 284 C220 279 300 281 385 279"/>
-          <path pathLength="1" style="--d:.25s;--w:5" d="M48 236 L96 229"/>
-          <path pathLength="1" style="--d:.35s;--w:10" d="M150 272 C148 235 152 196 150 158"/>
-          <path pathLength="1" style="--d:.55s;--w:5" d="M138 206 L162 204"/>
-          <path pathLength="1" style="--d:.65s;--w:6" d="M130 160 L170 160 M140 160 L150 176 L160 160"/>
-          <path pathLength="1" style="--d:.75s;--w:5" d="M128 122 L138 160 M172 122 L162 160"/>
-          <path pathLength="1" style="--d:.9s;--w:9" d="M116 122 Q150 86 186 122 Z"/>
-          <path pathLength="1" style="--d:1.05s;--w:6" d="M150 92 C143 84 146 74 150 72 C154 74 157 84 150 92"/>
-          <path pathLength="1" style="--d:1.1s;--w:6" d="M226 240 C228 196 248 182 262 180 C276 182 296 196 298 240"/>
-          <path pathLength="1" style="--d:1.2s;--w:4" d="M262 180 L262 168"/>
-          <path pathLength="1" style="--d:1.25s;--w:6" d="M322 240 L322 146 M314 146 L330 146 M322 146 L322 126 C318 118 326 118 322 108"/>
-          <path pathLength="1" style="--d:1.35s;--w:5" d="M350 198 L350 176 L386 170 L408 176 L408 200"/>
-          <path pathLength="1" style="--d:1.45s;--w:6" d="M380 158 L425 148 L470 142 L476 152 M392 156 L392 194 M450 146 L450 186"/>
-          <path pathLength="1" style="--d:1.55s;--w:5" d="M488 206 L488 192 L514 190 L514 208"/>
+        <!-- the skyline the letters live under: dome, minaret, houses with a mashrabiya and washing -->
+        <g class="sky" filter="url(#lgRough)" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" style="--d:.2s" d="M300 142 C400 138 520 140 640 136"/>
+          <path pathLength="1" style="--d:.35s" d="M318 140 C320 108 336 96 352 95 C368 96 384 108 386 140"/>
+          <path pathLength="1" style="--d:.5s" d="M352 95 L352 80 M346 74 C352 68 358 72 356 78"/>
+          <path pathLength="1" style="--d:.6s" d="M410 140 L410 62 M402 62 L418 62 M410 62 L410 44 C406 36 414 36 410 26"/>
+          <path pathLength="1" style="--d:.75s" d="M432 140 L432 98 L478 96 L478 140 M446 108 L446 122 M462 108 L462 122"/>
+          <path pathLength="1" style="--d:.9s" d="M486 140 L486 72 L552 70 L552 140 M498 84 L540 84 L540 108 L498 108 Z M498 96 L540 96 M512 84 L512 108 M526 84 L526 108"/>
+          <path pathLength="1" style="--d:1.05s" d="M552 86 Q578 98 606 88"/>
+          <path pathLength="1" style="--d:1.15s" d="M558 104 L558 140 M558 104 L626 100 L626 138"/>
         </g>
+        <g class="wash">
+          <path d="M566 92 l10 3 -1 14 -9 0 Z" fill="#c8402f"/><path d="M582 95 l10 1 0 13 -10 -1 Z" fill="#f4ecdf" stroke="currentColor" stroke-width="1.5"/><path d="M596 94 l9 -2 1 13 -9 1 Z" fill="#2a4f9e"/>
+        </g>
+        <!-- the 7 is a street lamp: its top bar curls into an arm that holds a lantern -->
+        <circle class="lglow" cx="92" cy="128" r="46" fill="url(#lgGlow)"/>
+        <g class="lamp" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path class="arm" pathLength="1" stroke-width="8" d="M146 64 C118 60 94 66 92 92 C91 100 92 104 92 106"/>
+          <path class="arm2" pathLength="1" stroke-width="4" d="M120 63 C112 72 108 80 104 78"/>
+          <path class="lcap" d="M74 112 Q92 92 110 112 Z" fill="currentColor" stroke-width="5"/>
+          <path class="lbody" d="M77 114 L107 114 L101 148 L83 148 Z" fill="#ffd98a" stroke-width="5"/>
+          <path class="lbody" d="M92 114 L92 148" stroke-width="3"/>
+          <path class="lbody" d="M83 148 L92 160 L101 148" stroke-width="5"/>
+        </g>
+        <path class="seven" pathLength="1" d="M140 52 L282 52 L282 86 L212 274 L168 274 L236 90 L140 90 Z" fill="#f2b233" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/>
+        <path class="shine" d="M152 60 L270 60" stroke="#ffe39a" stroke-width="5" stroke-linecap="round"/>
+        <g clip-path="url(#lgClip)"><text class="word" x="276" y="274" fill="currentColor" font-family="'Big Shoulders Display', Impact, sans-serif" font-weight="900" font-size="200" letter-spacing="3">arat</text></g>
+        <path class="under" pathLength="1" d="M282 296 C390 286 520 292 640 282" fill="none" stroke="#f2b233" stroke-width="13" stroke-linecap="round"/>
+        <text class="ar" x="644" y="372" text-anchor="end" fill="#f2b233" font-family="'Reem Kufi', sans-serif" font-weight="700" font-size="84">حارات</text>
+        <g class="rays" stroke="#f2b233" stroke-width="5" stroke-linecap="round"><path d="M40 112 L54 116 M44 86 L57 96 M48 140 L60 134"/></g>
       </svg>
-      <img class="lg" src="assets/logo-full.webp" alt="7arat · حارات">
     </div>
     <p class="ltext">Opening the lanes <span lang="ar">· جاري فتح الحارات</span></p>
   </div>
 
   <header class="top">
-    <a class="logo" href="#" data-go="0"><img src="assets/logo-full.webp" alt="7arat · حارات"></a>
+    <a class="logo" href="#" data-go="0" data-logo aria-label="7arat · حارات"></a>
     <nav id="streets" aria-label="Streets"></nav>
   </header>
 
   <!-- Scene 0: a lit window in the city at night -->
   <section id="opening" class="layer">
     <p class="eyebrow">Somewhere in the city, a window is still lit <span lang="ar">· في مكان ما، نافذة ما زالت مضيئة</span></p>
-    <img class="o-logo" src="assets/logo-full.webp" alt="7arat · حارات">
+    <div class="o-logo" data-logo></div>
     <p class="lede">Someone up there is building apps. Scroll to look inside.</p>
   </section>
 
