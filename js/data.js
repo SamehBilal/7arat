@@ -14,7 +14,7 @@ export const CATEGORIES = [
     id: 'science',
     en: 'Science',
     ar: 'حارة العلوم',
-    color: '#4cc9f0',
+    color: '#3d8fc4',
     blurb: 'Curiosity, experiments and the night sky.',
     blurbAr: 'فضول وتجارب وسماء الليل',
     apps: [
@@ -27,7 +27,7 @@ export const CATEGORIES = [
     id: 'islam',
     en: 'Islam',
     ar: 'حارة الإسلاميات',
-    color: '#3fd0a4',
+    color: '#2f9a68',
     blurb: 'Prayer, Quran and remembrance, every day.',
     blurbAr: 'صلاة وقرآن وذكر كل يوم',
     apps: [
@@ -41,7 +41,7 @@ export const CATEGORIES = [
     id: 'learning',
     en: 'Learning',
     ar: 'حارة التعليم',
-    color: '#ffd400',
+    color: '#f2b233',
     blurb: 'Tools for kids, students and the forever curious.',
     blurbAr: 'للأطفال والطلاب وكل فضولي',
     apps: [
@@ -54,7 +54,7 @@ export const CATEGORIES = [
     id: 'tools',
     en: 'Tools',
     ar: 'حارة الأدوات',
-    color: '#ff6b5e',
+    color: '#d4532f',
     blurb: 'Small utilities that do one thing well.',
     blurbAr: 'أدوات صغيرة تتقن شيئاً واحداً',
     apps: [
@@ -67,7 +67,7 @@ export const CATEGORIES = [
     id: 'fun',
     en: 'Fun',
     ar: 'حارة الترفيه',
-    color: '#c77dff',
+    color: '#9a6cc8',
     blurb: 'Games and toys for the end of a long day.',
     blurbAr: 'ألعاب وتسلية لنهاية يوم طويل',
     apps: [
