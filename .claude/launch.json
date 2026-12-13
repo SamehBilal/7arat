@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "7arat", "runtimeExecutable": "node", "runtimeArgs": ["server.js", "5173"], "port": 5173 } ] }

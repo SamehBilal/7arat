@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>7arat · حارات</title>
+  <meta name="description" content="A city of apps. The keyboard becomes streets, and every street is a category." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <div id="loader"><span>7arat</span><i></i></div>
+
+  <header class="top">
+    <a class="logo" href="#" data-go="0">7arat <span lang="ar">حارات</span></a>
+    <nav id="streets" aria-label="Streets"></nav>
+  </header>
+
+  <!-- Scene 1: the keyboard -->
+  <section id="hero" class="layer">
+    <p class="eyebrow">A city of apps <span lang="ar">· مدينة من التطبيقات</span></p>
+    <h1><span id="typed"></span><i class="caret"></i></h1>
+    <p class="ar-title" lang="ar">حارات</p>
+    <p class="lede">Everything I build starts on this keyboard. Scroll, and the keys become buildings, the gaps become streets, and every street is a category.</p>
+  </section>
+  <div id="hint" class="layer"><span>Scroll to enter the city</span><span lang="ar">مرّر لتدخل المدينة</span><i></i></div>
+
+  <!-- the hand on the keyboard -->
+  <div id="hand" aria-hidden="true">
+    <svg viewBox="-240 -270 480 780">
+      <g class="arm">
+        <rect class="sleeve" x="-110" y="150" width="220" height="380" rx="42" />
+        <rect class="cuff" x="-114" y="138" width="228" height="34" rx="15" />
+        <g class="skin">
+          <rect x="-72" y="30" width="144" height="140" rx="32" />
+          <rect x="-90" y="-72" width="180" height="165" rx="62" />
+          <g class="f f1"><rect x="-86" y="-186" width="39" height="172" rx="19.5" /></g>
+          <g class="f f2"><rect x="-42" y="-214" width="40" height="198" rx="20" /></g>
+          <g class="f f3"><rect x="3" y="-200" width="39" height="184" rx="19.5" /></g>
+          <g class="f f4"><rect x="46" y="-160" width="34" height="144" rx="17" /></g>
+          <g class="thumb"><rect x="-98" y="-62" width="43" height="142" rx="21.5" transform="rotate(-38 -76 70)" /></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Scene 2+: one card per street -->
+  <aside id="panel" class="layer" aria-live="polite"></aside>
+
+  <section id="outro" class="layer">
+    <p class="eyebrow">That's the city, for now <span lang="ar">· هذه المدينة حتى الآن</span></p>
+    <h2>More streets<br />are being built.</h2>
+    <p class="lede">New apps move in all the time. Come back at night; the lights are always on.</p>
+    <button class="btn" data-go="0">Back to the keyboard ↑</button>
+  </section>
+
+  <div id="tip" class="layer" role="tooltip"></div>
+
+  <div id="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-name">
+      <button class="x" aria-label="Close">×</button>
+      <p class="m-cat"><i></i><span></span></p>
+      <h3 id="m-name"></h3>
+      <p class="m-ar" lang="ar"></p>
+      <p class="m-desc"></p>
+      <div class="m-plat"></div>
+      <a class="btn m-go" target="_blank" rel="noopener">Open the app ↗</a>
+    </div>
+  </div>
+
+  <div id="scroll"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
