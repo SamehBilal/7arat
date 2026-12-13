@@ -84,7 +84,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 600);
 scene.fog = new THREE.Fog(0x000000, 30, 90);
 
-const composer = new EffectComposer(renderer);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0, 0.45, 0.9);
 composer.addPass(bloom);
@@ -191,6 +191,7 @@ moonLight.castShadow = true;
 moonLight.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
 Object.assign(moonLight.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 90 });
 moonLight.shadow.bias = -0.0006;
+moonLight.shadow.autoUpdate = false; let lastShadowT = -1, shadowTick = 0;
 scene.add(moonLight);
 
 // ───────────────────────── canvas textures
@@ -489,6 +490,8 @@ kbCase.receiveShadow = true; kbCase.castShadow = true; kbCase.position.y = -0.22
 const caseHull = outline(kbCase);
 
 const capGeo = new RoundedBoxGeometry(1, 1, 1, 2, 0.07);
+// faces that share a material are drawn together: [depth, depth, top, bottom, front, front] → 4 draw calls, not 6
+{ const rep = [0, 0, 2, 3, 4, 4], out = []; for (const g of capGeo.groups) { const mi = rep[g.materialIndex], last = out[out.length - 1]; if (last && last.materialIndex === mi && last.start + last.count === g.start) last.count += g.count; else out.push({ start: g.start, count: g.count, materialIndex: mi }); } capGeo.clearGroups(); out.forEach((g) => capGeo.addGroup(g.start, g.count, g.materialIndex)); }
 const keys = [];
 const byLabel = {};
 ROWS.forEach((row, r) => {
@@ -1355,12 +1358,15 @@ const BLOCK_SKINS = ['#2e2a5c', '#383370', '#272350', '#423c7c', '#2a2f66', '#33
 });
 const CELL_W = 15, CELL_H = 16;                       // world size of one window cell on a block
 const roofMat = toon({ color: '#211d45' }), hutMat = toon({ color: '#3a3470' }), railMat = new THREE.MeshBasicMaterial({ color: '#120f26' });
+const SKIN_MATS = new Map();
 function apartmentBlock(x, z, wCells, dCells, floors, rotY) {
   const w = wCells * CELL_W, d = dCells * CELL_W, h = floors * CELL_H;
   const [s0, s1] = pick(BLOCK_SKINS), oy = Math.floor(rng() * BLOCK_ROWS) / BLOCK_ROWS, ox = Math.floor(rng() * BLOCK_COLS) / BLOCK_COLS;
-  const face = (cells) => { const a = s0.clone(), b = s1.clone(); [a, b].forEach((q) => { q.repeat.set(cells / BLOCK_COLS, floors / BLOCK_ROWS); q.offset.set(ox, oy); q.needsUpdate = true; }); return toon({ map: a, emissive: 0xffffff, emissiveMap: b }); };
-  const fw = face(wCells), fd = face(dCells);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [fd, fd, roofMat, roofMat, fw, fw]);
+  if (!SKIN_MATS.has(s0)) SKIN_MATS.set(s0, toon({ map: s0, emissive: 0xffffff, emissiveMap: s1 }));
+  const skin = SKIN_MATS.get(s0), geo = new THREE.BoxGeometry(w, h, d), uv = geo.attributes.uv;
+  const done = new Set();
+  geo.groups.forEach((gr, gi) => { if (gi === 2 || gi === 3) return; const cells = gi < 2 ? dCells : wCells; for (let v = gr.start; v < gr.start + gr.count; v++) { const vi = geo.index.array[v]; if (done.has(vi)) continue; done.add(vi); uv.setXY(vi, uv.getX(vi) * cells / BLOCK_COLS + ox, uv.getY(vi) * floors / BLOCK_ROWS + oy); } });
+  const m = new THREE.Mesh(geo, [skin, skin, roofMat, roofMat, skin, skin]);
   m.position.set(x, -260 + h / 2, z); m.rotation.y = rotY; edges(m); outside.add(m);
   // cornice, roof rail, little rooftop huts and water tanks
   const cor = new THREE.Mesh(new THREE.BoxGeometry(w + 3, 2.2, d + 3), hutMat); cor.position.y = h / 2 + 1.1; edges(cor); m.add(cor);
@@ -1574,8 +1580,10 @@ function frame() {
   hemi.groundColor.lerpColors(PAL.hemiGndA, PAL.hemiGndB, night).lerp(HEMI_OUT_G, out);
   hemi.intensity = lerp(lerp(1.25, 1.0, night), 0.85, out);
   sun.intensity = 1.7 * (1 - night); sun.visible = night < 0.99;
-  moonLight.intensity = 1.9 * night;
-  watercolor.uniforms.uAmt.value = smooth(0.3, 0.8, T);
+  moonLight.intensity = 1.9 * night; moonLight.visible = night > 0.01;
+  // the city's shadows only change while it grows; after that a refresh every few frames covers the walkers
+  moonLight.shadow.needsUpdate = Math.abs(T - lastShadowT) > 1e-4 || ++shadowTick % 3 === 0; lastShadowT = T;
+  watercolor.uniforms.uAmt.value = smooth(0.3, 0.8, T); watercolor.enabled = watercolor.uniforms.uAmt.value > 0.002;
   { const sp = smooth(0.4, 0.9, T); INK_MAT.color.lerpColors(INK_C, SEPIA, sp); poles.material.color.lerpColors(INK_C, SEPIA, sp); cableMat.color.lerpColors(INK_C, SEPIA, sp); }
   room.visible = outside.visible = T < 0.4;
   person.visible = u < 1.5;
@@ -1588,7 +1596,7 @@ function frame() {
   kbCase.material.color.lerpColors(PAL.caseA, PAL.caseB, T);
   const cw = lerp(16.3, cityW + 1.4, tp), cd = lerp(6.9, 5 * PITCH_Z + BLOCK_D + 1.6, tp);
   kbCase.scale.set(cw, 1, cd); fitHull(caseHull, cw, 0.45, cd);
-  bloom.strength = 0.12 * night;
+  bloom.strength = 0.12 * night; bloom.enabled = bloom.strength > 0.002;
 
   // idle typing while the hand is on the keyboard
   if (uk < 0.9 && (document.body.classList.contains('typed') || uk < -0.9) && !reduced) {
@@ -1715,6 +1723,51 @@ function frame() {
   composer.render();
   requestAnimationFrame(frame);
 }
+
+// ───────────────────────── static batching
+// Everything that never moves on its own (skyline, room furniture, gates, domes, trees, street dressing) is merged
+// into one mesh per material inside its group, so the group can still be shown, hidden or grown as a whole.
+const _rel = new THREE.Matrix4();
+function batchStatic(root, skip = () => false) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), buckets = new Map();
+  const collect = (o) => {
+    _rel.multiplyMatrices(inv, o.matrixWorld);
+    if (_rel.determinant() <= 0) return;                     // mirrored pieces would flip their faces: leave them
+    const line = !!o.isLineSegments, mats = Array.isArray(o.material) ? o.material : [o.material];
+    const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    const n = src.attributes.position.count;
+    if (!line) { if (!src.attributes.normal) src.computeVertexNormals(); if (!src.attributes.uv) src.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); }
+    src.applyMatrix4(_rel);
+    const groups = Array.isArray(o.material) && src.groups.length ? src.groups : [{ start: 0, count: n, materialIndex: 0 }];
+    for (const gr of groups) {
+      const mat = mats[gr.materialIndex]; if (!mat) continue;
+      const keep = line ? ['position'] : mat.vertexColors && src.attributes.color ? ['position', 'normal', 'uv', 'color'] : ['position', 'normal', 'uv'];
+      const piece = new THREE.BufferGeometry();
+      keep.forEach((a) => { const at = src.attributes[a], sz = at.itemSize; piece.setAttribute(a, new THREE.BufferAttribute(at.array.slice(gr.start * sz, (gr.start + gr.count) * sz), sz)); });
+      const key = `${mat.uuid}|${line}|${o.castShadow}|${o.receiveShadow}|${o.renderOrder}|${keep.length}`;
+      if (!buckets.has(key)) buckets.set(key, { mat, line, cast: o.castShadow, recv: o.receiveShadow, order: o.renderOrder, parts: [] });
+      buckets.get(key).parts.push(piece);
+    }
+    o.layers.disableAll();                                   // the original stays in the tree but is never drawn
+  };
+  const walk = (o) => {
+    if (o !== root && (o.userData.dynamic || !o.visible || skip(o))) return;
+    if (((o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) || o.isLineSegments) && o.geometry.attributes.position) collect(o);
+    o.children.slice().forEach(walk);
+  };
+  walk(root);
+  let made = 0;
+  for (const b of buckets.values()) {
+    const g = mergeGeometries(b.parts, false); if (!g) continue;
+    const m = b.line ? new THREE.LineSegments(g, b.mat) : new THREE.Mesh(g, b.mat);
+    m.castShadow = b.cast; m.receiveShadow = b.recv; m.renderOrder = b.order; m.userData.batched = true; m.raycast = () => {};
+    root.add(m); made++;
+  }
+  return made;
+}
+person.userData.dynamic = true;
+[outside, room, trees, decoGroup, lampsGroup, ...gates.map((g) => g.g), ...landmarks.map((l) => l.g)].forEach((r) => batchStatic(r));
 
 if (new URLSearchParams(location.search).has('debug')) window.__7arat = { renderer, composer, scene, camera, keys };
 requestAnimationFrame(frame);
