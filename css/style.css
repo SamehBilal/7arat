@@ -136,3 +136,10 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-event
 .keytip span { color: var(--muted); }
 #hero { pointer-events: none; }
 #hero .lede, .keytip, .eyebrow { text-shadow: 0 1px 12px rgba(20, 40, 46, .7); }
+
+/* opening: outside the building */
+#opening { left: clamp(18px, 6vw, 80px); bottom: clamp(90px, 16vh, 170px); max-width: min(520px, 88vw); pointer-events: none; }
+#opening .o-ar { margin: 0; font: 700 clamp(72px, 11vw, 150px)/1 var(--arabic); color: #ffc46b; text-shadow: 0 0 40px rgba(255, 170, 60, .45); }
+#opening .lede { margin-top: 10px; }
+#hero { opacity: 0; }
+#hand { opacity: 0; visibility: hidden; }
