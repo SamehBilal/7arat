@@ -211,3 +211,23 @@ body.day .logo .logo7 { --li: #1b2a41; color: var(--li); filter: drop-shadow(0 1
   #hero::before { content: ''; position: absolute; inset: -26px -18px -22px; z-index: -1; border-radius: 0 0 22px 22px; background: linear-gradient(rgba(20, 32, 58, .86), rgba(20, 32, 58, .74) 75%, rgba(20, 32, 58, 0)); }
 }
 .logo7, .logo7 text { text-transform: none; letter-spacing: normal; }
+
+/* day / night switch */
+.topR { display: flex; align-items: center; gap: 8px; }
+#mode { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .1); background: rgba(20, 32, 58, .7); backdrop-filter: blur(10px); color: var(--yellow); cursor: pointer; display: grid; place-items: center; transition: background .3s, transform .3s; }
+#mode:hover { background: rgba(20, 32, 58, .9); transform: rotate(-12deg); }
+#mode:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+#mode svg { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#mode .moon { stroke: none; }
+#mode .sun path { fill: none; }
+#mode[aria-pressed="true"] .moon { display: none; }
+#mode[aria-pressed="false"] .sun { display: none; }
+body.night #outro::before { background: radial-gradient(closest-side, rgba(16, 26, 48, .85), rgba(16, 26, 48, 0)); }
+body.night #outro h2 { color: var(--cream); }
+body.night #outro .lede, body.night #outro .eyebrow { color: var(--muted); }
+@media (max-width: 760px) {
+  .topR { width: 100%; }
+  #streets { max-width: calc(100vw - 74px); }
+  #mode { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; }
+  .topR #streets { order: 1; }
+}
